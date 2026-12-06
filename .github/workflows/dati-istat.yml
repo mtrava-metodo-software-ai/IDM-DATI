@@ -23,10 +23,10 @@ jobs:
     timeout-minutes: 330
     steps:
       - name: Prendi lo script
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Usa Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -37,7 +37,12 @@ jobs:
 
       - name: Aggiorna da ISTAT
         # Da GitHub ISTAT risponde 500: si passa dall'intermediario dell'app su Cloudflare.
-        run: node aggiorna-dati.mjs --out sito --budget "${{ github.event.inputs.budget || '200' }}" --ore 5 --base https://mappe.metodo-software.com/api/istat
+        # Il budget arriva come variabile, non dentro il comando, e deve essere un numero.
+        env:
+          BUDGET: ${{ github.event.inputs.budget || '200' }}
+        run: |
+          case "$BUDGET" in ''|*[!0-9]*) echo "Budget non valido: $BUDGET"; exit 1;; esac
+          node aggiorna-dati.mjs --out sito --budget "$BUDGET" --ore 5 --base https://mappe.metodo-software.com/api/istat
 
       - name: Pubblica su GitHub Pages (ramo gh-pages, un solo commit)
         if: always()
