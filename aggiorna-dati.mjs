@@ -810,6 +810,12 @@ var INDICATORI_PRONTI = [
   }
 ];
 
+// scripts/campione.ts
+function territoriCampione(item) {
+  const diComuni = /(^|_)COM(_|$)/i.test(item.id) || /\bcomun[ei]\b/i.test(item.name ?? "");
+  return diComuni ? ["038008", "058091", "IT"] : ["IT", "ITC4", "ITH5", "038008"];
+}
+
 // scripts/aggiorna-dati.ts
 var args = process.argv.slice(2);
 var opt = (name, def) => {
@@ -919,7 +925,7 @@ async function scaricaStruttura(item) {
     if (!dsd.dimensions.some((x) => x.isTerritory)) throw new Error("senza territori");
     let s = null;
     let ultimo = "";
-    for (const territorio of ["IT", "ITC4", "ITH5"]) {
+    for (const territorio of territoriCampione(item)) {
       if (!puoContinuare()) break;
       const key = dsd.dimensions.map((x) => x.isTerritory ? territorio : "").join(".");
       const r = await istat(
